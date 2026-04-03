@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treuss — Os 8 Movimentos | Cards Imagem + Texto</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Courier+Prime:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --black:  #04040a;
+    --void:   #07070f;
+    --white:  #f0ede8;
+    --fog:    rgba(240,237,232,0.55);
+    --dim:    rgba(240,237,232,0.25);
+    --ghost:  rgba(240,237,232,0.08);
+    --gold:   #c8a96e;
+    --goldl:  rgba(200,169,110,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ─── CANVAS DE FUNDO ─────────────────── */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ─── MÁSCARA INICIAL ─────────────────── */
+  #veil {
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    z-index: 999;
+    transition: opacity 2.4s ease;
+  }
+  #veil.gone { opacity: 0; pointer-events: none; }
+
+  /* ─── CONTENTOR GLOBAL ────────────────── */
+  .stage {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* ─── SEÇÃO GENÉRICA ──────────────────── */
+  .act {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    text-align: center;
+    position: relative;
+  }
+
+  /* ─── TIPOGRAFIA ──────────────────────── */
+  .display {
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    line-height: 1.05;
+    color: var(--white);
+  }
+
+  .title {
+    font-size: clamp(28px, 4.5vw, 56px);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+  }
+
+  .body-text {
+    font-size: clamp(16px, 2vw, 22px);
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--fog);
+    max-width: 560px;
+  }
+
+  .caption {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  em {
+    font-style: italic;
+    color: var(--fog);
+  }
+
+  /* ─── ANIMAÇÕES DE REVEAL ─────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 1.4s ease, transform 1.4s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .delay-1 { transition-delay: 0.3s; }
+  .delay-2 { transition-delay: 0.8s; }
+  .delay-3 { transition-delay: 1.4s; }
+  .delay-4 { transition-delay: 2.0s; }
+  .delay-5 { transition-delay: 2.6s; }
+
+  /* ─── ATO I — ABERTURA ────────────────── */
+  #act-one {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .eneagrama {
+    width: 240px;
+    height: 240px;
+    margin: 30px auto;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
+  }
+  .eneagrama svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .wordmark {
+    font-size: clamp(38px, 6vw, 72px);
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    color: var(--white);
+    margin-bottom: 18px;
+  }
+
+  .tagline {
+    font-family: 'Courier Prime', monospace;
+    font-size: clamp(10px, 1.2vw, 13px);
+    letter-spacing: 0.3em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 64px;
+  }
+
+  .pulse-btn {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--dim);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.5s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+  }
+  .pulse-btn:hover { color: var(--white); }
+  .pulse-btn .arrow {
+    width: 1px;
+    height: 40px;
+    background: var(--dim);
+    position: relative;
+    overflow: visible;
+    transition: background 0.5s;
+  }
+  .pulse-btn:hover .arrow { background: var(--white); }
+  .pulse-btn .arrow::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -4px;
+    width: 9px;
+    height: 9px;
+    border-right: 1px solid var(--dim);
+    border-bottom: 1px solid var(--dim);
+    transform: rotate(45deg) translateY(-4px);
+    transition: border-color 0.5s;
+  }
+  .pulse-btn:hover .arrow::after { border-color: var(--white); }
+
+  /* ─── SEPARADOR FINO ──────────────────── */
+  .hairline {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--dim), transparent);
+    margin: 0 auto;
+  }
+
+  /* ─── ATO II — QUESTÃO ────────────────── */
+  #act-two { background: var(--void); }
+  .question-block { max-width: 680px; }
+  .question-block .title { margin-bottom: 36px; }
+
+  /* ─── ATO III — MOVIMENTOS (ACORDEÃO + CARDS) ─── */
+  #act-three {
+    padding: 120px 24px;
+    min-height: auto;
+  }
+  .movements-header { margin-bottom: 80px; }
+  .movements-spine {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0 auto;
+  }
+  .movement-item {
+    display: block;
+    border-bottom: 1px solid var(--ghost);
+    text-align: left;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .movement-item:first-child { border-top: 1px solid var(--ghost); }
+  .movement-header {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    align-items: center;
+    gap: 24px;
+    padding: 32px 0;
+    transition: padding 0.2s;
+  }
+  .mov-number {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    padding-top: 4px;
+  }
+  .mov-content { flex: 1; }
+  .mov-title {
+    font-size: clamp(18px, 2.5vw, 26px);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .mov-line {
+    font-size: clamp(14px, 1.6vw, 17px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--fog);
+    line-height: 1.5;
+  }
+  .accordion-indicator {
+    font-family: 'Courier Prime', monospace;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--dim);
+    transition: transform 0.3s, color 0.2s;
+    width: 32px;
+    text-align: center;
+  }
+  .movement-item:hover .accordion-indicator { color: var(--gold); }
+
+  /* conteúdo sanfona com imagem + texto */
+  .accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    background: rgba(8, 8, 16, 0.4);
+    border-radius: 0px;
+  }
+  .movement-item.active .accordion-content { max-height: 850px; } /* espaço suficiente para imagem + texto */
+  .accordion-inner {
+    padding: 0 0 36px 104px;
+  }
+
+  /* flex container para imagem + texto */
+  .movement-detail-flex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .detail-text {
+    flex: 2;
+    min-width: 220px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(15px, 1.8vw, 18px);
+    line-height: 1.7;
+    color: var(--fog);
+    letter-spacing: 0.02em;
+  }
+  .detail-text p {
+    margin-bottom: 1.2rem;
+  }
+  .detail-text p:last-child { margin-bottom: 0; }
+  
+  .detail-card {
+    flex: 0 0 180px;
+    max-width: 200px;
+    text-align: center;
+  }
+  .movement-card-img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.4), 0 0 0 1px rgba(200,169,110,0.15);
+    transition: transform 0.3s, box-shadow 0.3s;
+    display: block;
+  }
+  .movement-card-img:hover {
+    transform: scale(1.02);
+    box-shadow: 0 18px 32px rgba(0,0,0,0.5), 0 0 0 1px var(--gold);
+  }
+
+  @media (max-width: 760px) {
+    .movement-header {
+      grid-template-columns: 60px 1fr auto;
+      gap: 16px;
+      padding: 24px 0;
+    }
+    .accordion-inner {
+      padding-left: 76px;
+    }
+    .movement-detail-flex {
+      flex-direction: column;
+      gap: 24px;
+    }
+    .detail-card {
+      flex: 0 0 auto;
+      max-width: 220px;
+      margin: 0 auto;
+    }
+  }
+  @media (max-width: 480px) {
+    .movement-header {
+      grid-template-columns: 50px 1fr auto;
+      gap: 12px;
+    }
+    .accordion-inner {
+      padding-left: 62px;
+    }
+    .mov-line {
+      font-size: 13px;
+    }
+  }
+
+  /* animação de entrada dos items */
+  .movement-item {
+    opacity: 0;
+    transform: translateX(-16px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  .movement-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* ─── ATO IV — ORIGEM ─────────────────── */
+  #act-four {
+    background: var(--void);
+    position: relative;
+    overflow: hidden;
+  }
+  .origin-block {
+    max-width: 600px;
+    position: relative;
+    z-index: 2;
+  }
+  .origin-glyph {
+    position: absolute;
+    font-size: clamp(200px, 35vw, 480px);
+    font-weight: 300;
+    color: var(--ghost);
+    letter-spacing: -0.05em;
+    user-select: none;
+    pointer-events: none;
+    line-height: 1;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
+
+  /* ─── ATO V — LIVRO ───────────────────── */
+  .book-block {
+    max-width: 520px;
+  }
+  .book-title-display {
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 300;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    line-height: 1.35;
+    margin: 28px 0;
+  }
+  .gold-line {
+    width: 48px;
+    height: 1px;
+    background: var(--gold);
+    margin: 32px auto;
+  }
+  .btn-primary {
+    display: inline-block;
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--white);
+    padding: 16px 36px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.4s, color 0.4s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { background: var(--gold); }
+  .btn-ghost {
+    display: inline-block;
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--dim);
+    background: none;
+    padding: 14px 34px;
+    border: 1px solid var(--ghost);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.4s, color 0.4s;
+    margin-top: 8px;
+    margin-left: 16px;
+  }
+  .btn-ghost:hover { border-color: var(--fog); color: var(--white); }
+
+  /* ─── ATO VI — FINAL ──────────────────── */
+  #act-six {
+    min-height: 100svh;
+    background: var(--void);
+    position: relative;
+    overflow: hidden;
+  }
+  .final-block {
+    max-width: 600px;
+    position: relative;
+    z-index: 2;
+  }
+  .final-line-1 {
+    font-size: clamp(26px, 4vw, 48px);
+    font-weight: 300;
+    color: var(--fog);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+  .final-line-2 {
+    font-size: clamp(26px, 4vw, 48px);
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 60px;
+  }
+  .email-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto 48px;
+  }
+  .email-block input {
+    width: 100%;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--dim);
+    padding: 14px 0;
+    color: var(--white);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.4s;
+    letter-spacing: 0.05em;
+  }
+  .email-block input::placeholder { color: var(--dim); font-style: italic; }
+  .email-block input:focus { border-bottom-color: var(--gold); }
+  .email-block .btn-submit {
+    margin-top: 24px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--dim);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.4s;
+  }
+  .email-block .btn-submit:hover { color: var(--white); }
+
+  /* ─── NAV MÍNIMA ──────────────────────── */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 40px;
+    pointer-events: none;
+  }
+  .nav-logo {
+    font-family: 'Courier Prime', monospace;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: var(--dim);
+    text-transform: uppercase;
+    pointer-events: all;
+    text-decoration: none;
+    transition: color 0.4s;
+  }
+  .nav-logo:hover { color: var(--white); }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    pointer-events: all;
+  }
+  .nav-links a {
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-decoration: none;
+    transition: color 0.4s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  @media (max-width: 600px) {
+    nav { padding: 20px 20px; }
+    .nav-links { display: none; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 60px 24px;
+    border-top: 1px solid var(--ghost);
+  }
+  footer .caption { line-height: 2.2; }
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor-dot" id="cursor"></div>
+<div id="veil"></div>
+
+<nav>
+  <a href="#act-one" class="nav-logo">Treuss</a>
+  <div class="nav-links">
+    <a href="#act-three">Movimentos</a>
+    <a href="#act-five">O Livro</a>
+    <a href="#act-six">Acesso</a>
+  </div>
+</nav>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="stage">
+  <!-- ATO I -->
+  <section id="act-one" class="act">
+    <div class="eneagrama">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="85" fill="none" stroke="#ddd" stroke-width="1.5" stroke-opacity="0.2"/>
+        <polygon points="100,18 171,141 29,141" fill="none" stroke="#e74c3c" stroke-width="1.7"/>
+        <polyline points="152.7,37.2 128.0,177.1 180.8,85.8 47.3,37.2 72.0,177.1 19.2,85.8 152.7,37.2" fill="none" stroke="#3498db" stroke-width="1.7"/>
+        <g font-family="Arial Black, sans-serif" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f1f1f">
+          <text x="100" y="18">9</text><text x="152.7" y="37.2">1</text><text x="180.8" y="85.8">2</text>
+          <text x="171" y="141">3</text><text x="128" y="177.1">4</text><text x="72" y="177.1">5</text>
+          <text x="29" y="141">6</text><text x="19.2" y="85.8">7</text><text x="47.3" y="37.2">8</text>
+        </g>
+      </svg>
+    </div>
+    <div class="wordmark reveal" style="transition-delay:1.4s;">TREUSS</div>
+    <div class="tagline reveal" style="transition-delay:2.0s;">a energia precede a matéria</div>
+    <a href="#act-two" class="pulse-btn reveal" style="transition-delay:2.8s;"><span>entrar</span><span class="arrow"></span></a>
+  </section>
+
+  <div class="hairline"></div>
+
+  <!-- ATO II -->
+  <section id="act-two" class="act">
+    <div class="question-block">
+      <p class="caption reveal">— percepção —</p>
+      <br><br>
+      <h2 class="title reveal delay-1">Nem todo pensamento que passa por você<br><em>nasceu em você.</em></h2>
+      <br><br>
+      <p class="body-text reveal delay-2" style="margin:0 auto;">Existe um ruído que aprendemos a chamar de nossa voz.<br>Existe um ritmo que aprendemos a chamar de nossa vida.<br>A maioria passa por aqui sem perceber a diferença.</p>
+      <br><br>
+      <p class="caption reveal delay-3">Se isso te fez parar —<br>já é o começo.</p>
+    </div>
+  </section>
+
+  <!-- ATO III: ACORDEÃO COM 8 MOVIMENTOS + CARDS IMAGEM -->
+  <section id="act-three" class="act" style="flex-direction:column; padding:120px 40px;">
+    <div class="movements-header">
+      <p class="caption reveal">— o mapa —</p>
+      <br>
+      <h2 class="display reveal delay-1" style="font-size:clamp(32px,5vw,60px);">8 Movimentos<br>do Milênio</h2>
+      <br>
+      <p class="body-text reveal delay-2" style="margin:0 auto;">Toque em cada movimento. A imagem e o texto se expandem.<br>Separados, parecem ideias. Juntos, revelam uma direção.</p>
+    </div>
+
+    <div class="movements-spine">
+      <!-- 1. ECO-ECONOMIA -->
+      <div class="movement-item" data-index="0">
+        <div class="movement-header">
+          <span class="mov-number">01</span>
+          <div class="mov-content"><div class="mov-title">Eco-economia</div><div class="mov-line">Você não está fora do sistema. Você o alimenta.</div></div>
+          <span class="accordion-indicator">+</span>
+        </div>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <div class="movement-detail-flex">
+              <div class="detail-text">
+                <p>Você não está fora do sistema.<br>Você o alimenta.<br>Cada escolha de consumo sustenta uma estrutura.<br>Cada omissão também.<br>O problema não é apenas o que existe.<br>É o que continua sendo financiado.</p>
+                <p>O movimento começa quando você deixa de consumir no automático<br>e passa a escolher com intenção.<br>Não é sobre parar tudo.<br>É sobre alinhar o que você apoia com o mundo que quer ver.</p>
+              </div>
+              <div class="detail-card"><img class="movement-card-img" src="1-Você Financia o Mundo que Existe.jpeg" alt="Card Eco-economia: Você financia o mundo que existe"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. TECNOLOGIA -->
+      <div class="movement-item" data-index="1">
+        <div class="movement-header">
+          <span class="mov-number">02</span>
+          <div class="mov-content"><div class="mov-title">Tecnologia</div><div class="mov-line">Ou você usa a tecnologia. Ou ela usa você.</div></div>
+          <span class="accordion-indicator">+</span>
+        </div>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <div class="movement-detail-flex">
+              <div class="detail-text">
+                <p>A tecnologia não é o problema.<br>Mas pode se tornar um condutor invisível.<br>Ela molda comportamento, atenção e percepção —<br>principalmente de quem não percebe.</p>
+                <p>O movimento não é rejeitar.<br>É assumir o controle.<br>Usar com propósito.<br>Interromper o uso inconsciente.<br>Definir limites.<br>Quando você não decide, alguém decide por você.</p>
+              </div>
+              <div class="detail-card"><img class="movement-card-img" src="2-Ou Você Usa a Tecnologia ou Ela Usa Você.jpeg" alt="Card Tecnologia: Ou você usa a tecnologia ou ela usa você"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. TERRA -->
+      <div class="movement-item" data-index="2">
+        <div class="movement-header">
+          <span class="mov-number">03</span>
+          <div class="mov-content"><div class="mov-title">Terra</div><div class="mov-line">O que você faz com a Terra volta para você.</div></div>
+          <span class="accordion-indicator">+</span>
+        </div>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <div class="movement-detail-flex">
+              <div class="detail-text">
+                <p>Nada do que é feito desaparece.<br>Tudo retorna.<br>O impacto pode ser lento, invisível, distante —<br>mas é inevitável.<br>O problema nunca foi falta de informação.<br>Foi falta de responsabilidade aplicada.</p>
+                <p>O movimento começa no cotidiano.<br>No cuidado.<br>Na redução do excesso.<br>Na escolha consciente.<br>Não é sobre salvar o planeta.<br>É sobre parar de agir como se estivesse separado dele.</p>
+              </div>
+              <div class="detail-card"><img class="movement-card-img" src="3-O que você faz com a Terra volta para você.jpeg" alt="Card Terra: O que você faz com a Terra volta para você"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. INTEGRAÇÃO -->
+      <div class="movement-item" data-index="3">
+        <div class="movement-header">
+          <span class="mov-number">04</span>
+          <div class="mov-content"><div class="mov-title">Integração</div><div class="mov-line">Na natureza, nada se perde. No humano, tudo acumula.</div></div>
+          <span class="accordion-indicator">+</span>
+        </div>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <div class="movement-detail-flex">
+              <div class="detail-text">
+                <p>Na natureza, tudo circula.<br>No humano, tudo acumula.<br>Informação. Objetos. Emoções. Poder.<br>E tudo que não circula… pesa.<br>O acúmulo desconecta.<br>A circulação transforma.</p>
+                <p>O movimento é simples, mas exige coragem:<br>soltar, compartilhar, simplificar.<br>Fluxo é vida.<br>Estagnação é desgaste.</p>
+              </div>
+              <div class="detail-card"><img class="movement-card-img" src="4-na natureza nada se perde-No Humano tudo acumula.jpeg" alt="Card Integração: na natureza nada se perde - No Humano tudo acumula"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. CONSCIÊNCIA -->
+      <div class="movement-item" data-index="4">
+        <div class="movement-header">
+          <span class="mov-number">05</span>
+          <div class="mov-content"><div class="mov-title">Consciência</div><div class="mov-line">Ou você cria sua vida ou repete padrões.</div></div>
+          <span class="accordion-indicator">+</span>
+        </div>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <div class="movement-detail-flex">
+              <div class="detail-text">
+                <p>A maioria não escolhe.<br>Repete.<br>Repete padrões, crenças, reações —<br>sem perceber.<br>E chama isso de vida.<br>Consciência não é saber mais.<br>É ver com clareza.</p>
+                <p>O movimento começa quando você observa<br>antes de reagir.<br>Quando você percebe, você interrompe o automático.<br>E quando interrompe… pode criar.</p>
+              </div>
+              <div class="detail-card"><img class="movement-card-img" src="5-Ou você cria sua vida ou repete padrões.jpeg" alt="Card Consciência: Ou você cria sua vida ou repete padrões"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. PRESENÇA -->
+      <div class="movement-item" data-index="5">
+        <div class="movement-header">
+          <span class="mov-number">06</span>
+          <div class="mov-content"><div class="mov-title">Presença</div><div class="mov-line">Você não está sem tempo — Está sem presença.</div></div>
+          <span class="accordion-indicator">+</span>
+        </div>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <div class="movement-detail-flex">
+              <div class="detail-text">
+                <p>Sem presença, não há experiência real.<br>Há apenas distração contínua.<br>A atenção foi fragmentada.<br>E com ela, a própria vida.<br>Você pode estar em qualquer lugar —<br>e ainda assim não estar.</p>
+                <p>O movimento é voltar.<br>Para o agora.<br>Para o que está acontecendo.<br>Para o que importa.<br>Presença não é esforço.<br>É decisão.</p>
+              </div>
+              <div class="detail-card"><img class="movement-card-img" src="6-Você não está sem tempo - Está sem presença.jpeg" alt="Card Presença: Você não está sem tempo - Está sem presença"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. PAZ -->
+      <div class="movement-item" data-index="6">
+        <div class="movement-header">
+          <span class="mov-number">07</span>
+          <div class="mov-content"><div class="mov-title">Paz</div><div class="mov-line">Não existe paz no mundo com mentes em guerra.</div></div>
+          <span class="accordion-indicator">+</span>
+        </div>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <div class="movement-detail-flex">
+              <div class="detail-text">
+                <p>Não existe paz no mundo<br>com mentes em conflito.<br>O externo é reflexo do interno.<br>Sempre foi.<br>Mas é mais fácil apontar fora<br>do que observar dentro.</p>
+                <p>O movimento começa na responsabilidade interna:<br>reduzir reatividade, compreender padrões, agir com mais clareza.<br>Paz não é ausência de conflito.<br>É capacidade de não alimentá-lo.</p>
+              </div>
+              <div class="detail-card"><img class="movement-card-img" src="7-Não existe paz no mundo com mentes em guerra.jpeg" alt="Card Paz: Não existe paz no mundo com mentes em guerra"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. TEMPO -->
+      <div class="movement-item" data-index="7">
+        <div class="movement-header">
+          <span class="mov-number">08</span>
+          <div class="mov-content"><div class="mov-title">Tempo</div><div class="mov-line">Sem presença, a vida passa por você.</div></div>
+          <span class="accordion-indicator">+</span>
+        </div>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <div class="movement-detail-flex">
+              <div class="detail-text">
+                <p>A maioria diz que não tem tempo.<br>Mas entrega sua atenção sem perceber.<br>Tempo não é o problema.<br>Dispersão é.<br>A vida não é feita do que você quer fazer.<br>É feita do que você realmente faz.<br>E isso é definido por onde sua atenção vai.</p>
+                <p>O movimento é simples:<br>escolher melhor.<br>Menos distração.<br>Mais direção.</p>
+              </div>
+              <div class="detail-card"><img class="movement-card-img" src="8-Sem presença a vida passa por você.jpeg" alt="Card Tempo: Sem presença a vida passa por você"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATO IV -->
+  <section id="act-four" class="act">
+    <div class="origin-glyph" aria-hidden="true">T</div>
+    <div class="origin-block">
+      <p class="caption reveal">— origem —</p>
+      <br><br>
+      <h2 class="title reveal delay-1">Treuss não é um projeto.</h2>
+      <br>
+      <p class="body-text reveal delay-2" style="margin:0 auto;">É um sistema de reorganização da percepção —<br>criado para reverter o colapso de dentro para fora.<br><br>Um universo onde a energia precede a matéria.<br>Onde o que você <em>é</em> determina o que <em>existe</em>.</p>
+      <br><br>
+      <p class="caption reveal delay-3">Agora disponível para ser vivido aqui.</p>
+    </div>
+  </section>
+
+  <!-- ATO V -->
+  <section id="act-five" class="act">
+    <div class="book-block">
+      <p class="caption reveal">— o manifesto —</p>
+      <div class="gold-line"></div>
+      <h2 class="book-title-display reveal delay-1">Treuss —<br>A Energia Precede a Matéria</h2>
+      <div class="gold-line"></div>
+      <p class="body-text reveal delay-2" style="margin:0 auto;">O livro que organiza os 8 Movimentos<br>em uma linguagem que o corpo entende<br>antes da mente concordar.</p>
+      <br><br>
+      <div class="reveal delay-3">
+        <a href="https://treuss.com" class="btn-primary" target="_blank">Acessar o livro</a>
+        <a href="https://treuss.com" class="btn-ghost" target="_blank">Download gratuito</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATO VI -->
+  <section id="act-six" class="act">
+    <div class="final-block">
+      <p class="final-line-1 reveal">Alguns vão ler.</p>
+      <p class="final-line-2 reveal delay-1">Outros não vão conseguir ignorar.</p>
+      <div class="gold-line"></div>
+      <p class="body-text reveal delay-2" style="margin:0 auto 40px;">Receba quando algo novo emergir.<br>Sem frequência prometida. Só quando valer a atenção.</p>
+      <div class="email-block reveal delay-3">
+        <input type="email" id="email-input" placeholder="seu endereço de e-mail" autocomplete="off"/>
+        <button class="btn-submit" onclick="handleEmail()">Quero estar presente</button>
+      </div>
+      <p class="caption reveal delay-4" id="email-confirm" style="display:none; color:var(--gold); letter-spacing:0.2em;">Recebido. Bem-vindo ao limiar.</p>
+      <p class="caption reveal delay-4">treuss.xyz &nbsp;·&nbsp; 2025</p>
+    </div>
+  </section>
+</div>
+
+<footer><p class="caption">Treuss.xyz &nbsp;·&nbsp; Um espaço para quem percebeu<br><a href="https://treuss.com" style="color:var(--gold);text-decoration:none;letter-spacing:0.22em;">treuss.com</a></p></footer>
+
+<script>
+  // cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; cursor.style.opacity = '1'; });
+  document.addEventListener('mouseleave', () => { cursor.style.opacity = '0'; });
+
+  // canvas partículas
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  function Particle() { this.reset = function() { this.x = Math.random() * W; this.y = Math.random() * H; this.vx = (Math.random() - 0.5) * 0.18; this.vy = (Math.random() - 0.5) * 0.12; this.r = Math.random() * 1.2 + 0.3; this.a = Math.random() * 0.045 + 0.008; this.life = Math.random() * 600 + 200; this.age = 0; }; this.reset(); }
+  function initParticles(n) { particles = []; for (let i = 0; i < n; i++) { let p = new Particle(); p.age = Math.random() * p.life; particles.push(p); } }
+  function drawFrame() { ctx.clearRect(0, 0, W, H); for (let p of particles) { let progress = p.age / p.life; let fade = progress < 0.15 ? progress / 0.15 : progress > 0.85 ? (1 - progress) / 0.15 : 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(180,165,140,${p.a * fade})`; ctx.fill(); p.x += p.vx; p.y += p.vy; p.age++; if (p.age > p.life) p.reset(); } requestAnimationFrame(drawFrame); }
+  window.addEventListener('resize', () => { resize(); initParticles(80); });
+  resize(); initParticles(80); drawFrame();
+
+  // véu inicial
+  window.addEventListener('load', () => { setTimeout(() => { document.getElementById('veil').classList.add('gone'); }, 200); });
+
+  // intersection observers
+  const io = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  const movIO = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) { let idx = parseInt(e.target.getAttribute('data-index')) || 0; setTimeout(() => { e.target.classList.add('visible'); }, idx * 100); } }); }, { threshold: 0.1 });
+  document.querySelectorAll('.movement-item').forEach(el => movIO.observe(el));
+
+  // acordeão com toggle e indicador
+  const movementItems = document.querySelectorAll('.movement-item');
+  function closeAllExcept(active) { movementItems.forEach(item => { if (item !== active && item.classList.contains('active')) { item.classList.remove('active'); let ind = item.querySelector('.accordion-indicator'); if (ind) ind.textContent = '+'; } }); }
+  movementItems.forEach(item => { item.addEventListener('click', (e) => { e.stopPropagation(); let isActive = item.classList.contains('active'); if (!isActive) closeAllExcept(item); item.classList.toggle('active'); let indicator = item.querySelector('.accordion-indicator'); if (indicator) indicator.textContent = item.classList.contains('active') ? '−' : '+'; }); });
+
+  // email
+  function handleEmail() { let val = document.getElementById('email-input').value.trim(); if (!val || !val.includes('@')) return; document.getElementById('email-input').style.display = 'none'; document.querySelector('.btn-submit').style.display = 'none'; let confirm = document.getElementById('email-confirm'); confirm.style.display = 'block'; setTimeout(() => confirm.classList.add('visible'), 100); }
+  document.getElementById('email-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleEmail(); });
+  window.handleEmail = handleEmail;
+</script>
+</body>
+</html>
