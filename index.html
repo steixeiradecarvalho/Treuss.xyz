@@ -843,10 +843,23 @@
       <p class="final-line-2 reveal delay-1">Outros não vão conseguir ignorar.</p>
       <div class="gold-line"></div>
       <p class="body-text reveal delay-2" style="margin:0 auto 40px;">Receba quando algo novo emergir.<br>Sem frequência prometida. Só quando valer a atenção.</p>
-      <div class="email-block reveal delay-3">
-        <input type="email" id="email-input" placeholder="seu endereço de e-mail" autocomplete="off"/>
-        <button class="btn-submit" onclick="handleEmail()">Quero estar presente</button>
-      </div>
+      <form id="treuss-form" class="email-block reveal delay-3">
+        <!-- Mensagem de sucesso (substitui o seu #email-confirm antigo) -->
+        <p data-fs-success class="caption" style="display:none; color:var(--gold); letter-spacing:0.2em; margin-bottom: 20px;">
+          Recebido. Bem-vindo ao limiar.
+        </p>
+        
+        <!-- Erros de validação (caso ocorra algo errado) -->
+        <p data-fs-error class="caption" style="display:none; color:#e74c3c; margin-bottom: 20px;">
+          Ocorreu um erro. Tente novamente.
+        </p>
+
+        <input type="email" name="email" id="email-input" placeholder="seu endereço de e-mail" required data-fs-field />
+        
+        <button type="submit" class="btn-submit" data-fs-submit-btn>
+          Quero estar presente
+        </button>
+      </form>
       <p class="caption reveal delay-4" id="email-confirm" style="display:none; color:var(--gold); letter-spacing:0.2em;">Recebido. Bem-vindo ao limiar.</p>
       <p class="caption reveal delay-4">treuss.xyz &nbsp;·&nbsp; 2025</p>
     </div>
