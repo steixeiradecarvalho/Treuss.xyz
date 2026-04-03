@@ -898,11 +898,22 @@
   const movementItems = document.querySelectorAll('.movement-item');
   function closeAllExcept(active) { movementItems.forEach(item => { if (item !== active && item.classList.contains('active')) { item.classList.remove('active'); let ind = item.querySelector('.accordion-indicator'); if (ind) ind.textContent = '+'; } }); }
   movementItems.forEach(item => { item.addEventListener('click', (e) => { e.stopPropagation(); let isActive = item.classList.contains('active'); if (!isActive) closeAllExcept(item); item.classList.toggle('active'); let indicator = item.querySelector('.accordion-indicator'); if (indicator) indicator.textContent = item.classList.contains('active') ? '−' : '+'; }); });
-
-  // email
-  function handleEmail() { let val = document.getElementById('email-input').value.trim(); if (!val || !val.includes('@')) return; document.getElementById('email-input').style.display = 'none'; document.querySelector('.btn-submit').style.display = 'none'; let confirm = document.getElementById('email-confirm'); confirm.style.display = 'block'; setTimeout(() => confirm.classList.add('visible'), 100); }
-  document.getElementById('email-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleEmail(); });
-  window.handleEmail = handleEmail;
+</script>
+<!-- Scripts do Formspree -->
+<script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+<script>
+  window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+  
+  // Inicializa o formulário conectando ao seu ID xnjogpaq
+  formspree('initForm', { 
+    formElement: '#treuss-form', 
+    formId: 'xnjogpaq',
+    onSuccess: function() {
+      // Esconde o input e o botão após o sucesso para manter o visual limpo
+      document.getElementById('email-input').style.display = 'none';
+      document.querySelector('.btn-submit').style.display = 'none';
+    }
+  });
 </script>
 </body>
 </html>
